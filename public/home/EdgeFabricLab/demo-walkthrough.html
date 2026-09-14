@@ -1,0 +1,864 @@
+<title>EdgeFabric Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    /* Light theme — warm off-white, cool navy ink, deep teal accent. */
+    --bg:        #f6f4ee;
+    --bg-elev:   #ffffff;
+    --bg-sunk:   #efece4;
+    --ink:       #1a2030;
+    --ink-2:     #4a5468;
+    --ink-3:     #8993a6;
+    --rule:      #d9d4c4;
+    --rule-2:    #c9c4b4;
+    --accent:    #0e7c86;
+    --accent-2:  #0a5c64;
+    --accent-soft: #e1f0f1;
+
+    --verified:  #1a7a3a;
+    --verified-soft: #e1f1e6;
+    --observed:  #a86a14;
+    --observed-soft: #f6ecda;
+    --policy:    #5e3da6;
+    --policy-soft: #ede6f7;
+    --derived:   #0e7c86;
+    --derived-soft: #e1f0f1;
+    --critical:  #a52828;
+    --warn:      #b08018;
+
+    --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, monospace;
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --serif: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
+
+    --shadow-soft: 0 1px 2px rgba(20, 30, 50, 0.04), 0 4px 12px rgba(20, 30, 50, 0.06);
+  }
+
+  :root:not([data-theme="light"]) {
+    /* Dark theme — deep cool navy-black, electric cyan accent. */
+    --bg:        #0b1018;
+    --bg-elev:   #131a24;
+    --bg-sunk:   #0a0e15;
+    --ink:       #e4eaf2;
+    --ink-2:     #a0aaba;
+    --ink-3:     #5a6477;
+    --rule:      #1e2735;
+    --rule-2:    #2a3344;
+    --accent:    #5fd4dd;
+    --accent-2:  #2bb6c0;
+    --accent-soft: #0e2629;
+
+    --verified:  #3ed185;
+    --verified-soft: #0f2519;
+    --observed:  #f4b740;
+    --observed-soft: #2a2010;
+    --policy:    #b39ce0;
+    --policy-soft: #1d1830;
+    --derived:   #5fd4dd;
+    --derived-soft: #0e2629;
+    --critical:  #ff6b6b;
+    --warn:      #f4b740;
+
+    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.4);
+  }
+
+  :root[data-theme="dark"] {
+    /* Explicit dark stamp wins over OS preference. */
+    --bg:        #0b1018;
+    --bg-elev:   #131a24;
+    --bg-sunk:   #0a0e15;
+    --ink:       #e4eaf2;
+    --ink-2:     #a0aaba;
+    --ink-3:     #5a6477;
+    --rule:      #1e2735;
+    --rule-2:    #2a3344;
+    --accent:    #5fd4dd;
+    --accent-2:  #2bb6c0;
+    --accent-soft: #0e2629;
+    --verified:  #3ed185;
+    --verified-soft: #0f2519;
+    --observed:  #f4b740;
+    --observed-soft: #2a2010;
+    --policy:    #b39ce0;
+    --policy-soft: #1d1830;
+    --derived:   #5fd4dd;
+    --derived-soft: #0e2629;
+    --critical:  #ff6b6b;
+    --warn:      #f4b740;
+    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.4);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.65;
+    font-feature-settings: 'kern' 1, 'liga' 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    padding: 0;
+  }
+
+  .page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 32px 96px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+
+  /* Header */
+  header.hero {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 36px;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 24px; height: 1px;
+    background: var(--accent);
+    display: inline-block;
+  }
+  h1.title {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(36px, 5vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0 0 18px;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .lede {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--ink-2);
+    max-width: 60ch;
+    margin: 0 0 24px;
+    text-wrap: balance;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 28px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .meta dt {
+    display: inline;
+    color: var(--ink-3);
+    margin-right: 6px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .meta dd { display: inline; margin: 0; color: var(--ink); }
+  .meta dd code { font-family: var(--mono); }
+
+  /* Architecture Chain strip */
+  .chain {
+    margin-top: 36px;
+    padding: 22px 24px;
+    background: var(--bg-sunk);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+  }
+  .chain-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 14px;
+  }
+  .chain-stages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 4px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .chain-stage {
+    padding: 4px 10px;
+    border: 1px solid var(--rule-2);
+    border-radius: 2px;
+    background: var(--bg-elev);
+    color: var(--ink-2);
+    letter-spacing: 0.04em;
+  }
+  .chain-stage[data-active="true"] {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .chain-arrow {
+    color: var(--ink-3);
+    font-family: var(--mono);
+  }
+
+  /* Main content + nav grid */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+  @media (min-width: 1024px) {
+    .layout {
+      grid-template-columns: 200px minmax(0, 760px);
+      gap: 64px;
+      align-items: start;
+    }
+    nav.toc {
+      position: sticky;
+      top: 32px;
+      align-self: start;
+    }
+  }
+
+  nav.toc h2 {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 14px;
+    font-weight: 500;
+  }
+  nav.toc ol {
+    list-style: none;
+    padding: 0; margin: 0;
+    counter-reset: toc;
+    border-left: 1px solid var(--rule);
+  }
+  nav.toc li {
+    counter-increment: toc;
+  }
+  nav.toc a {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--ink-2);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    margin-left: -1px;
+    line-height: 1.4;
+  }
+  nav.toc a:hover {
+    color: var(--ink);
+    border-left-color: var(--rule-2);
+  }
+  nav.toc a::before {
+    content: counter(toc, decimal-leading-zero);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-3);
+    letter-spacing: 0.05em;
+  }
+
+  /* Scenario sections */
+  main article section {
+    margin: 0 0 56px;
+    padding-bottom: 56px;
+    border-bottom: 1px solid var(--rule);
+    scroll-margin-top: 24px;
+  }
+  main article section:last-of-type {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 24px;
+  }
+  section .time {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 10px;
+  }
+  section h2 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 30px;
+    line-height: 1.2;
+    margin: 0 0 6px;
+    color: var(--ink);
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    letter-spacing: -0.01em;
+  }
+  section h2 .num {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  section h3 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 19px;
+    margin: 32px 0 10px;
+    color: var(--ink);
+    letter-spacing: -0.005em;
+  }
+  section p { margin: 0 0 14px; max-width: 65ch; }
+  section ul, section ol { padding-left: 22px; margin: 0 0 16px; max-width: 65ch; }
+  section li { margin-bottom: 6px; }
+  section li::marker { color: var(--ink-3); }
+
+  /* Say / Do blocks */
+  .say {
+    margin: 22px 0;
+    padding: 18px 22px;
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 3px 3px 0;
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--ink);
+    font-style: italic;
+  }
+  .say::before {
+    content: 'SAY';
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    font-style: normal;
+    color: var(--accent-2);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  /* Audience sees callout */
+  .sees {
+    margin: 22px 0;
+    padding: 14px 18px;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    background: var(--bg-elev);
+    font-size: 14px;
+  }
+  .sees::before {
+    content: 'AUDIENCE SEES';
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--ink-3);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .sees strong { color: var(--ink); font-weight: 600; }
+
+  /* Code / terminal */
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: var(--bg-sunk);
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: var(--ink);
+  }
+  .term {
+    margin: 18px 0;
+    background: var(--bg-sunk);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .term-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .term-head .dots { display: flex; gap: 5px; }
+  .term-head .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--rule-2); }
+  .term-head .label { margin-left: auto; }
+  pre.term-body {
+    margin: 0;
+    padding: 14px 18px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink);
+    overflow-x: auto;
+    white-space: pre;
+    font-variant-numeric: tabular-nums;
+  }
+  pre.term-body .prompt { color: var(--ink-3); user-select: none; margin-right: 8px; }
+  pre.term-body .comment { color: var(--ink-3); font-style: italic; }
+
+  /* Tab pills */
+  .pill {
+    display: inline-block;
+    padding: 2px 9px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .pill.muted {
+    color: var(--ink-2);
+    background: var(--bg-sunk);
+    border-color: var(--rule-2);
+  }
+
+  /* Classification legend */
+  .legend {
+    margin: 24px 0;
+    padding: 18px 22px;
+    background: var(--bg-sunk);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+  }
+  .legend h3 {
+    margin: 0 0 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+  .legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .legend-row {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 18px;
+    align-items: baseline;
+    font-size: 14px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    border-radius: 2px;
+    font-weight: 500;
+    text-align: center;
+  }
+  .badge.verified { color: var(--verified); background: var(--verified-soft); }
+  .badge.observed { color: var(--observed); background: var(--observed-soft); }
+  .badge.policy   { color: var(--policy);   background: var(--policy-soft); }
+  .badge.derived  { color: var(--derived);  background: var(--derived-soft); }
+
+  /* Closing two-column grid for the limitations */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin: 18px 0;
+  }
+  @media (min-width: 720px) {
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+  }
+  .grid-card {
+    padding: 18px 20px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--bg-elev);
+  }
+  .grid-card h4 {
+    margin: 0 0 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+  .grid-card ul { padding-left: 18px; margin: 0; font-size: 14px; }
+  .grid-card li { margin-bottom: 4px; color: var(--ink-2); }
+
+  /* Theme switch */
+  .theme-toggle {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--rule-2);
+    color: var(--ink-2);
+    padding: 6px 12px;
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 120ms, color 120ms;
+  }
+  .theme-toggle:hover { color: var(--ink); border-color: var(--ink-3); }
+  .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  footer.foot {
+    border-top: 1px solid var(--rule);
+    padding-top: 24px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+  footer.foot a { color: var(--accent); text-decoration: none; }
+  footer.foot a:hover { text-decoration: underline; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+
+  /* Print */
+  @media print {
+    body { background: white; color: #000; }
+    nav.toc { display: none; }
+    .say { background: #f4f4f4; border-left-color: #333; }
+    pre.term-body { background: #f4f4f4; }
+  }
+</style>
+
+<div class="page">
+
+  <header class="hero">
+    <div class="eyebrow">EdgeFabric Lab · technical demo script</div>
+    <h1 class="title">A working enterprise WAN, on one laptop, in ten minutes.</h1>
+    <p class="lede">
+      Five Linux containers standing in for an enterprise — two branches, a SASE PoP, a corporate DC, a remote user.
+      WireGuard overlays on two underlays. A Python controller making per-application routing decisions. Real
+      <code>nftables</code> for security, real <code>tc</code> for QoS. Everything in the UI is read from the kernel;
+      nothing is simulated.
+    </p>
+    <dl class="meta">
+      <div><dt>Runtime</dt><dd>~10 minutes · 8 sections</dd></div>
+      <div><dt>UI</dt><dd><code>http://localhost:8080</code></dd></div>
+      <div><dt>Audience</dt><dd>Network engineers, SEs, architects</dd></div>
+      <div><dt>Repo</dt><dd>vkolyvas/EdgeFabricLab</dd></div>
+    </dl>
+
+    <div class="chain" aria-label="Architecture chain — seven stages of the data flow">
+      <div class="chain-label">Architecture Chain · follow this through the demo</div>
+      <div class="chain-stages">
+        <span class="chain-stage">Business Intent</span><span class="chain-arrow">→</span>
+        <span class="chain-stage">Policy</span><span class="chain-arrow">→</span>
+        <span class="chain-stage" data-active="true">Telemetry</span><span class="chain-arrow">→</span>
+        <span class="chain-stage">Control Plane</span><span class="chain-arrow">→</span>
+        <span class="chain-stage">Data Plane</span><span class="chain-arrow">→</span>
+        <span class="chain-stage">Security</span><span class="chain-arrow">→</span>
+        <span class="chain-stage">Application</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Sections">
+      <h2>Scenarios</h2>
+      <ol>
+        <li><a href="#opening">Opening · the lab</a></li>
+        <li><a href="#topology">Topology · live data plane</a></li>
+        <li><a href="#policy">Per-app policy divergence</a></li>
+        <li><a href="#failover">Latency failover</a></li>
+        <li><a href="#qos">QoS under contention</a></li>
+        <li><a href="#ztna">ZTNA in action</a></li>
+        <li><a href="#evidence">Evidence provenance</a></li>
+        <li><a href="#closing">Closing · what's real, what's lab</a></li>
+      </ol>
+    </nav>
+
+    <main>
+      <article>
+
+        <section id="opening">
+          <div class="time">Section 1 · ~1 min</div>
+          <h2><span class="num">01</span> Opening — what this is</h2>
+
+          <p>The lab is already up. Five containers in <code>docker compose ps</code>, the FastAPI backend serving on <code>:8080</code>. The browser is the only audience-facing surface; it has no mock layer between it and the kernel.</p>
+
+          <div class="say">
+            This is EdgeFabric Lab. Five containers stand in for an enterprise — two branches, a SASE PoP in the middle,
+            a corporate DC, and a remote user. Two underlays between every site: a public Internet path and a private
+            WAN abstraction. WireGuard tunnels run on top of both. Everything we look at in this UI is read from the
+            real Linux state on these containers. The UI is not a simulator.
+          </div>
+
+          <p>Point at the top header. The chip should read <strong>● LAB OPERATIONAL · 5/5</strong>. Just below it sits the <strong>Architecture Chain</strong> strip — seven stages from <em>Business Intent</em> to <em>Application</em>. The strip is the mental model for the whole demo; each scenario moves the highlight through it.</p>
+
+          <p>Top-right of every tab: a <strong>Guided / Engineer</strong> toggle. Stay in Guided for this walkthrough — it adds a one-line plain-English banner under each panel. Switch to Engineer if anyone asks to see raw values.</p>
+
+          <h3>Pre-demo checklist</h3>
+          <ul>
+            <li>Open <code>http://localhost:8080</code> in the browser</li>
+            <li>Top header shows green <code>LAB OPERATIONAL</code></li>
+            <li>Architecture Chain strip visible just below the title</li>
+            <li>Toggle is set to <strong>Guided</strong> mode</li>
+            <li>Have a terminal ready for the latency-injection scenario in §4</li>
+          </ul>
+        </section>
+
+        <section id="topology">
+          <div class="time">Section 2 · ~2 min</div>
+          <h2><span class="num">02</span> Topology — the live data plane</h2>
+
+          <p>Open the <span class="pill">Topology</span> tab. Five nodes, six edges, with live RTT / loss / jitter on every underlay.</p>
+
+          <div class="say">
+            Two underlays between branch-01 and the SASE PoP — <code>internet</code> and <code>private-wan</code>. Both are
+            alive, sub-millisecond RTT right now. This is a Docker network, so latency will go up the moment we inject
+            impairment.
+          </div>
+
+          <p>In the right rail, the <strong>Live Path Health</strong> block polls every two seconds by shelling into the branch containers and running <code>ping</code>. The numbers are real.</p>
+
+          <p>Scroll down to <strong>Send Traffic</strong>. Click any application button — <code>erp</code>, <code>crm</code>, <code>voice</code>. The backend runs a real probe:</p>
+
+          <div class="term">
+            <div class="term-head"><span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span><span class="label">backend · evidence</span></div>
+<pre class="term-body"><span class="prompt">$</span>curl -X POST http://localhost:8080/api/test/erp
+<span class="comment"># backend shells into branch-01 and runs:</span>
+ping -c 3 -W 1 10.10.10.10
+ip route get 10.10.10.10   <span class="comment"># → dev wg-priv</span></pre>
+          </div>
+
+          <div class="sees">
+            <strong>Right rail:</strong> green "✓ REACHABLE" banner with the actual interface that carried the reply
+            (<code>wg-priv</code>), RTT, and a hop-by-hop animation. The hop list is generated from the interface name;
+            the interface name came from the kernel route.
+          </div>
+
+          <p>Click the resulting <strong>REACHABLE</strong> card or any application card on the page — the <strong>Evidence Drawer</strong> slides in from the right. This is the single most important UI element in the demo. Every claim has a classification badge:</p>
+
+          <div class="legend">
+            <h3>Evidence classification · the contract</h3>
+            <div class="legend-list">
+              <div class="legend-row"><span class="badge verified">VERIFIED</span><span>Read directly from the kernel data plane — <code>ip route</code>, <code>nft list table inet edgefabric</code>. This is ground truth.</span></div>
+              <div class="legend-row"><span class="badge observed">OBSERVED</span><span>Read from a monitoring tool — <code>wg show</code>, <code>tc -s class</code>. Real, but lagging or sampled.</span></div>
+              <div class="legend-row"><span class="badge policy">POLICY</span><span>Declared in YAML. Intent, not measurement.</span></div>
+              <div class="legend-row"><span class="badge derived">DERIVED</span><span>Computed — e.g. a controller re-run against a fresh snapshot. Never presented as kernel evidence.</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="policy">
+          <div class="time">Section 3 · ~2 min</div>
+          <h2><span class="num">03</span> Per-app policy divergence</h2>
+
+          <p>Open the <span class="pill">Layers</span> tab. The default view is <em>ALL</em> layers stacked — useful for the gestalt. Click <span class="pill">UNDERLAY</span>, then <span class="pill">OVERLAY</span>, then back to <span class="pill muted">ALL</span>.</p>
+
+          <div class="say">
+            Five independent applications, five independent decisions. ERP, CRM, Voice, and Backup prefer
+            private-wan. M365 prefers internet — there's no point sending SaaS traffic over the private WAN, so its
+            policy says so. One application's failure does not move another. The control plane is per-application.
+          </div>
+
+          <div class="sees">
+            <strong>OVERLAY panel right rail:</strong> two cards reading <code>branch-01 · wg-priv ● active</code> and
+            <code>branch-01 · wg-inet ● active</code>. Both tunnels are alive.
+          </div>
+
+          <p>The point to make here: the controller is not steering aggregate traffic. It is steering five separate <code>/32</code> kernel routes. Add a sixth application by adding six lines to <code>policies/sdwan.yaml</code> — no controller code changes.</p>
+        </section>
+
+        <section id="failover">
+          <div class="time">Section 4 · ~2 min</div>
+          <h2><span class="num">04</span> Latency-based failover</h2>
+
+          <p>Open <span class="pill">Trace</span>, leave <code>erp</code> selected. Walk the eight cards top to bottom.</p>
+
+          <div class="say">
+            ERP has an SLA: 250 ms RTT, 5% loss, on private-wan. We're well under. Card 4 — Decision — says
+            <code>selected: private-wan</code>, reason <code>preferred_path_eligible</code>. Card 5 — the kernel route —
+            shows <code>actual iface wg-priv</code>, <code>match ✓</code>. That's the chain in steady state.
+          </div>
+
+          <p>Now switch to <span class="pill">Topology</span> and watch the right rail. In a terminal on the host, inject 400 ms of latency on the private-WAN underlay of branch-01:</p>
+
+          <div class="term">
+            <div class="term-head"><span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span><span class="label">host shell · impairment</span></div>
+<pre class="term-body"><span class="prompt">$</span>./scripts/impair-link.sh branch-01 private-wan latency 400ms
+<span class="comment"># or, raw:</span>
+<span class="prompt">$</span>docker exec branch-01 tc qdisc add dev eth2 root netem delay 400ms</pre>
+          </div>
+
+          <div class="sees">
+            Within ~3 seconds the <strong>Live Path Health</strong> card for <code>private-wan</code> climbs past 400 ms.
+            The edge in the topology graph turns amber, then red. Click back to <span class="pill">Trace → erp</span>:
+            <strong>Card 4 — Decision</strong> now reads <code>selected: internet</code>, reason
+            <code>private-wan failed SLA (latency ~400ms > 250ms)</code>. <strong>Card 5</strong> shows
+            <code>match ✓</code> on <code>wg-inet</code>.
+          </div>
+
+          <div class="say">
+            The controller saw latency cross the SLA, declared private-wan ineligible, and ran
+            <code>ip route replace</code> to move ERP onto the public overlay. The probe that follows rides the new
+            route. The decision is in <code>logs/events.jsonl</code> — open the <span class="pill">Events</span> tab
+            to see it land live.
+          </div>
+
+          <p>Restore the underlay before moving on:</p>
+
+          <div class="term">
+            <div class="term-head"><span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span><span class="label">host shell · restore</span></div>
+<pre class="term-body"><span class="prompt">$</span>./scripts/restore-link.sh branch-01 private-wan</pre>
+          </div>
+        </section>
+
+        <section id="qos">
+          <div class="time">Section 5 · ~2 min</div>
+          <h2><span class="num">05</span> QoS under contention</h2>
+
+          <p>Open <span class="pill">QoS Lab</span>. Four class cards — <em>voice</em>, <em>business</em>, <em>bulk</em>, <em>default</em> — each with HTB id, DSCP marking, sent bytes, dropped counters. The <strong>qdisc</strong> card shows the HTB root on <code>wg-priv</code>.</p>
+
+          <p>Click <strong>⚡ Start congestion</strong>. The button calls the same <code>scripts/impair-link.sh</code> the test suite uses — no frontend-only simulation.</p>
+
+          <div class="sees">
+            Within seconds, <code>dropped</code> counters rise on the <em>bulk</em> and <em>default</em> cards.
+            The <em>voice</em> card stays at zero — class <code>1:10</code> has a guaranteed 2 Mbit floor. The
+            <strong>Drops (total)</strong> tile in the WAN capacity row goes amber.
+          </div>
+
+          <div class="say">
+            WireGuard doesn't propagate the inner DSCP into the outer IP header. That's why the HTB tree sits on
+            the overlay egress interface — the kernel still sees the inner TOS byte there. ADR-018 explains the
+            trade-off. Production appliances that do header rewriting handle this differently; we don't, because
+            it would obscure what's actually happening.
+          </div>
+
+          <p>Click <strong>↺ Reset</strong> to clear the impairments and watch the drop counters settle.</p>
+        </section>
+
+        <section id="ztna">
+          <div class="time">Section 6 · ~1 min</div>
+          <h2><span class="num">06</span> ZTNA in action</h2>
+
+          <p>Open <span class="pill">ZTNA</span>, leave <code>erp</code> selected.</p>
+
+          <div class="say">
+            EdgeFabric's ZTNA is source-IP based. The lab is honest about that — the amber banner at the top
+            calls it out. In production this is OIDC, SAML, posture, MFA, continuous session evaluation. Here
+            it's an nftables <code>authorized-erp</code> set on the SASE PoP. The architecture is real; the
+            identity model is simplified.
+          </div>
+
+          <div class="sees">
+            <strong>Authorized users</strong> card lists IPs from <code>policies/ztna.yaml</code>:
+            <code>10.30.0.10</code>, <code>10.30.0.11</code>, and <code>10.200.0.50</code> (a lab note — the remote-user
+            container itself sources at this address). <strong>Live nftables rule</strong> shows the actual rule
+            line plus a per-rule packet counter pulled from <code>nft list table inet edgefabric</code>. The
+            decision-tree table at the bottom shows the per-user ALLOW / DENY outcome.
+          </div>
+        </section>
+
+        <section id="evidence">
+          <div class="time">Section 7 · ~1 min</div>
+          <h2><span class="num">07</span> Evidence provenance</h2>
+
+          <p>From any tab, click any application card, any HTB class card, or any row in a snapshot diff. The Evidence Drawer opens and pulls six fresh cards on every open.</p>
+
+          <div class="say">
+            The classification badge in the corner is the contract. If someone asks <em>"how do you know?"</em> —
+            point at it. <span class="badge verified">VERIFIED</span> is a real <code>docker exec</code> reading kernel state.
+            <span class="badge observed">OBSERVED</span> is <code>wg show</code> or <code>tc</code>. <span class="badge policy">POLICY</span>
+            is the YAML. <span class="badge derived">DERIVED</span> is a controller re-run. We never round-trip a
+            value the backend didn't read.
+          </div>
+
+          <p>Scroll the drawer to the bottom. Each card shows the exact command that produced its value. Private keys from <code>wg show</code> are redacted before they ever reach the browser.</p>
+        </section>
+
+        <section id="closing">
+          <div class="time">Section 8 · ~1 min</div>
+          <h2><span class="num">08</span> Closing — what's real, what's lab</h2>
+
+          <p>Open this slide before anyone asks. The README has the full list; call these out so the audience knows you know:</p>
+
+          <div class="grid-2">
+            <div class="grid-card">
+              <h4>Deliberately simplified</h4>
+              <ul>
+                <li>MPLS is abstracted as a transport network; no label switching</li>
+                <li>No BGP / OSPF — static and connected routes only</li>
+                <li>Telemetry is <code>ping</code> only — no synthetic app traffic</li>
+                <li>ZTNA is source-IP, not identity-aware</li>
+                <li>QoS shapes the inner overlay, not the outer underlay (ADR-018)</li>
+                <li>Single SASE PoP — no HA</li>
+              </ul>
+            </div>
+            <div class="grid-card">
+              <h4>Real and intact</h4>
+              <ul>
+                <li>WireGuard — kernel module, real handshakes</li>
+                <li>nftables with <code>counter</code> rules on SASE PoP</li>
+                <li><code>tc</code> HTB with class guarantees</li>
+                <li>Controller-managed <code>ip route replace</code> per /32</li>
+                <li>Real impairments (<code>tc qdisc netem</code>)</li>
+                <li>Real failover, real restoration</li>
+              </ul>
+            </div>
+          </div>
+
+          <h3>If anyone wants the CLI equivalent</h3>
+
+          <div class="term">
+            <div class="term-head"><span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span><span class="label">host shell · scripted flows</span></div>
+<pre class="term-body"><span class="prompt">$</span>bash scenarios/wan-failover.sh    <span class="comment"># baseline → latency → loss → failure → restore</span>
+<span class="prompt">$</span>bash scenarios/qos-congestion.sh  <span class="comment"># three-phase HTB contention</span>
+<span class="prompt">$</span>bash scenarios/full-demo.sh       <span class="comment"># the canonical 8-phase tour</span></pre>
+          </div>
+
+          <div class="say">
+            Same flows as the UI, scripted. The frontend never lies — every state change was first verified against
+            the data plane, then rendered. If you want to audit any claim on this slide, the trace is in
+            <code>logs/events.jsonl</code> and the kernel state is in <code>docker exec</code>.
+          </div>
+        </section>
+
+      </article>
+
+      <footer class="foot">
+        EdgeFabric Lab · vkolyvas/EdgeFabricLab · M0–M8 complete · 28/28 QoS assertions · full backend selftest green ·
+        <a href="#opening">back to top ↑</a>
+      </footer>
+    </main>
+
+  </div>
+
+</div>

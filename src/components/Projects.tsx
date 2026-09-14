@@ -4,6 +4,20 @@ import { motion } from "framer-motion";
 
 const projects = [
   {
+    name: "EdgeFabric Lab walkthrough",
+    description: "10-minute live presenter script — SD-WAN + SASE + ZTNA reference",
+    tags: ["SD-WAN", "SASE", "Demo"],
+    link: "https://vkolyvas.github.io/home/EdgeFabricLab/demo-walkthrough.html",
+    stars: 0,
+  },
+  {
+    name: "EdgeFabric Lab project page",
+    description: "Self-contained overview — architecture chain, topology, quickstart",
+    tags: ["SD-WAN", "Reference", "Networking"],
+    link: "https://vkolyvas.github.io/home/EdgeFabricLab/linkedin.html",
+    stars: 0,
+  },
+  {
     name: "secbrain",
     description: "RAG cognitive memory for AI agents with ChromaDB + Ollama",
     tags: ["RAG", "AI", "Python"],
